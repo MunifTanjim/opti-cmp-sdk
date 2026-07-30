@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/newscred/opti-cmp-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/newscred/opti-cmp-sdk/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@optimizely/cmp-sdk.svg)](https://www.npmjs.com/package/@optimizely/cmp-sdk)
+[![PyPI](https://img.shields.io/pypi/v/opti-cmp-sdk.svg)](https://pypi.org/project/opti-cmp-sdk/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 Client SDKs for the [Optimizely CMP](https://www.optimizely.com/products/content-marketing/) (Content Marketing Platform) API.
@@ -11,6 +12,13 @@ Client SDKs for the [Optimizely CMP](https://www.optimizely.com/products/content
 | Language              | Package                                                                    | Docs                    |
 | --------------------- | -------------------------------------------------------------------------- | ----------------------- |
 | TypeScript/JavaScript | [`@optimizely/cmp-sdk`](https://www.npmjs.com/package/@optimizely/cmp-sdk) | [`js/`](./js/README.md) |
+| Python                | [`opti-cmp-sdk`][pypi]                                                     | [`py/`](./py/README.md) |
+
+[pypi]: https://pypi.org/project/opti-cmp-sdk/
+
+Both are generated from the shared, language-neutral artifacts in
+[`specification/`](./specification), so they expose the same namespaces,
+endpoints and schema type names.
 
 ## Documentation
 
