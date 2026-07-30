@@ -18,10 +18,16 @@
     "generate:spec": "tsx scripts/generate-specification.ts",
     "generate:endpoint-names": "tsx scripts/generate-endpoint-names.ts",
     "generate:js": "pnpm run generate && pnpm run --filter=@optimizely/cmp-sdk generate",
+    "generate:py": "pnpm run generate && uv run --directory py python scripts/generate_schema_types.py && uv run --directory py python scripts/generate_endpoints.py",
+    "build:py": "uv build --project py",
     "lint:commit:current": "commitlint --edit",
     "lint:staged": "lint-staged",
+    "lint:py": "uv run --directory py ruff check .",
+    "format:py": "uv run --directory py ruff format --check .",
     "prepare": "husky",
-    "test:js": "pnpm run --filter=@optimizely/cmp-sdk test"
+    "test:js": "pnpm run --filter=@optimizely/cmp-sdk test",
+    "test:py": "uv run --directory py pytest",
+    "typecheck:py": "uv run --directory py mypy"
   },
   "devDependencies": {
     "@commitlint/cli": "^20.5.0",
