@@ -51,3 +51,21 @@ jobs:
         if: ${{ steps.release.outputs['js--release_created'] }}
         working-directory: js
         run: pnpm publish
+
+      - name: Py - Checkout
+        if: ${{ steps.release.outputs['py--release_created'] }}
+        uses: actions/checkout@v4
+      - name: Py - Setup uv
+        if: ${{ steps.release.outputs['py--release_created'] }}
+        uses: astral-sh/setup-uv@v5
+      - name: Py - Build
+        if: ${{ steps.release.outputs['py--release_created'] }}
+        working-directory: py
+        run: uv build
+      - name: Py - Publish
+        # Trusted publishing: PyPI accepts this workflow's OIDC token, so no
+        # API token is stored in the repository.
+        if: ${{ steps.release.outputs['py--release_created'] }}
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: py/dist
