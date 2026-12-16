@@ -784,6 +784,34 @@
         "format": "date-time",
         "type": "string"
       },
+      "fields": {
+        "description": "Returned by `GET /v3/assets` when the `include_fields` parameter is passed: the fields it names, each with all of its values. Values are raw, as stored in the search index: choice fields (dropdown, radio button, checkbox, label) hold choice IDs, other fields hold their stored value. They are refreshed shortly after a field is edited; `GET /v3/assets/{id}/fields` reads live values. `null` when `include_fields` is not passed.",
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "Identifier of the field",
+              "example": "2467e583a60e23fda2b89db81a453cd2",
+              "type": "string"
+            },
+            "values": {
+              "description": "Values of the field on the asset",
+              "example": [
+                "71c378f3fee3d822759d1bdc2aab628c"
+              ],
+              "items": {},
+              "type": "array"
+            }
+          },
+          "required": [
+            "id",
+            "values"
+          ],
+          "type": "object"
+        },
+        "nullable": true,
+        "type": "array"
+      },
       "file_extension": {
         "description": "File extension of the asset",
         "example": "png",
@@ -1997,11 +2025,27 @@
             "description": "URL of the user who posted the comment",
             "example": "https://api.cmp.optimizely.com/v3/users/62a8455e29fed3045d9c7a8b",
             "type": "string"
+          },
+          "web_urls": {
+            "additionalProperties": false,
+            "description": "Web URLs",
+            "properties": {
+              "self": {
+                "description": "Web URL that opens the campaign comment in Optimizely CMP",
+                "example": "https://cmp.optimizely.com/go/5d75b97d4886f3796653409e/campaigns/5fe38c39574b52a62a089239/comments/6a01b2c3d4e5f60718293a4b",
+                "type": "string"
+              }
+            },
+            "required": [
+              "self"
+            ],
+            "type": "object"
           }
         },
         "required": [
           "campaign",
-          "comment_by"
+          "comment_by",
+          "web_urls"
         ],
         "type": "object"
       },
@@ -11621,11 +11665,27 @@
             "description": "URL of the task",
             "example": "https://api.cmp.optimizely.com/v3/tasks/5fe38c39574b52a62a089239",
             "type": "string"
+          },
+          "web_urls": {
+            "additionalProperties": false,
+            "description": "Web URLs",
+            "properties": {
+              "self": {
+                "description": "Web URL that opens the task comment in Optimizely CMP",
+                "example": "https://cmp.optimizely.com/go/5d75b97d4886f3796653409e/tasks/5fe38c39574b52a62a089239/comments/6a01b2c3d4e5f60718293a4b",
+                "type": "string"
+              }
+            },
+            "required": [
+              "self"
+            ],
+            "type": "object"
           }
         },
         "required": [
           "task",
-          "comment_by"
+          "comment_by",
+          "web_urls"
         ],
         "type": "object"
       },
@@ -12377,6 +12437,12 @@
             "nullable": true,
             "type": "string"
           },
+          "owner": {
+            "description": "URL of the task owner. Null when the task has no owner. Returns 404 if the owner was removed from the organization.",
+            "example": "https://api.cmp.optimizely.com/v3/users/6ea1bf781398c3147393arr1",
+            "nullable": true,
+            "type": "string"
+          },
           "self": {
             "description": "URL of the task",
             "example": "https://api.cmp.optimizely.com/v3/tasks/5d7f910551b00a722e0418830cee5534",
@@ -12409,6 +12475,7 @@
           "campaign",
           "workflow",
           "milestone",
+          "owner",
           "web_urls"
         ],
         "type": "object"
@@ -12422,6 +12489,12 @@
       "modified_at": {
         "description": "Modified date of the task in ISO 8601 UTC format",
         "example": "2024-06-01T06:00:00Z",
+        "nullable": true,
+        "type": "string"
+      },
+      "owner_id": {
+        "description": "Unique identifier of the task owner, as shown in CMP. Changing the owner in CMP or with PATCH /tasks/{id} updates this value. Null when the task has no owner. If the owner is removed from the organization, this keeps their ID. An owner change doesn't send a task_metadata_modified webhook, so read the task again to pick it up.",
+        "example": "6ea1bf781398c3147393arr1",
         "nullable": true,
         "type": "string"
       },
@@ -12471,6 +12544,7 @@
       "campaign_id",
       "workflow_id",
       "milestone_id",
+      "owner_id",
       "is_completed",
       "is_archived",
       "status",
@@ -12703,6 +12777,12 @@
             "nullable": true,
             "type": "string"
           },
+          "owner": {
+            "description": "URL of the task owner. Null when the task has no owner. Returns 404 if the owner was removed from the organization.",
+            "example": "https://api.cmp.optimizely.com/v3/users/6ea1bf781398c3147393arr1",
+            "nullable": true,
+            "type": "string"
+          },
           "self": {
             "description": "URL of the task",
             "example": "https://api.cmp.optimizely.com/v3/tasks/5d7f910551b00a722e0418830cee5534",
@@ -12738,6 +12818,7 @@
           "campaign",
           "custom_fields",
           "milestone",
+          "owner",
           "web_urls"
         ],
         "type": "object"
@@ -12751,6 +12832,12 @@
       "modified_at": {
         "description": "Modified date of the task in ISO 8601 UTC format",
         "example": "2024-06-01T06:00:00Z",
+        "nullable": true,
+        "type": "string"
+      },
+      "owner_id": {
+        "description": "Unique identifier of the task owner, as shown in CMP. Changing the owner in CMP or with PATCH /tasks/{id} updates this value. Null when the task has no owner. If the owner is removed from the organization, this keeps their ID. An owner change doesn't send a task_metadata_modified webhook, so read the task again to pick it up.",
+        "example": "6ea1bf781398c3147393arr1",
         "nullable": true,
         "type": "string"
       },
@@ -12809,6 +12896,7 @@
       "status",
       "campaign_id",
       "milestone_id",
+      "owner_id",
       "modified_at",
       "labels",
       "steps",
@@ -13409,13 +13497,29 @@
             "description": "URL of the task",
             "example": "https://api.cmp.optimizely.com/v3/tasks/5d7f910551b00a722e0418830cee5534",
             "type": "string"
+          },
+          "web_urls": {
+            "additionalProperties": false,
+            "description": "Web URLs",
+            "properties": {
+              "self": {
+                "description": "Web URL that opens the substep comment in Optimizely CMP",
+                "example": "https://cmp.optimizely.com/go/5d75b97d4886f3796653409e/tasks/5d7f910551b00a722e0418830cee5534/comments/6a01b2c3d4e5f60718293a4b",
+                "type": "string"
+              }
+            },
+            "required": [
+              "self"
+            ],
+            "type": "object"
           }
         },
         "required": [
           "self",
           "comment_by",
           "task",
-          "sub_step"
+          "sub_step",
+          "web_urls"
         ],
         "type": "object"
       },
@@ -15185,6 +15289,40 @@
     ],
     "type": "object"
   },
+  "WorkRequestAssigneeRequest": {
+    "description": "A user or team to assign or add as a watcher. Pass a user's id as a string, or an object with the id and its `type`. A team must be passed as an object with `type: team`.",
+    "oneOf": [
+      {
+        "description": "Unique identifier of a user",
+        "example": "74ba987cc9251689abc123",
+        "type": "string"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Unique identifier of the user or team",
+            "example": "681db9b0d3285486580baf8a",
+            "type": "string"
+          },
+          "type": {
+            "default": "user",
+            "description": "Whether `id` is a user or a team. Defaults to `user`.",
+            "enum": [
+              "user",
+              "team"
+            ],
+            "example": "team",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    ]
+  },
   "WorkRequestAttachmentBriefRequest": {
     "description": "Brief from uploaded attachment",
     "properties": {
@@ -15452,6 +15590,21 @@
             "example": "https://api.cmp.optimizely.com/v3/users/62a8455e29fed3045d9c7a8b",
             "type": "string"
           },
+          "web_urls": {
+            "additionalProperties": false,
+            "description": "Web URLs",
+            "properties": {
+              "self": {
+                "description": "Web URL that opens the work request comment in Optimizely CMP",
+                "example": "https://cmp.optimizely.com/go/5d75b97d4886f3796653409e/work-requests/da80cfd7bbf84959a8a981acbad996b3/comments/6a01b2c3d4e5f60718293a4b",
+                "type": "string"
+              }
+            },
+            "required": [
+              "self"
+            ],
+            "type": "object"
+          },
           "work_request": {
             "description": "URL of the work request",
             "example": "https://api.cmp.optimizely.com/v3/work-requests/da80cfd7bbf84959a8a981acbad996b3",
@@ -15460,7 +15613,8 @@
         },
         "required": [
           "work_request",
-          "comment_by"
+          "comment_by",
+          "web_urls"
         ],
         "type": "object"
       },
@@ -15499,11 +15653,9 @@
     "additionalProperties": false,
     "properties": {
       "assignees": {
-        "description": "List of assigned users to the work request",
+        "description": "Users and teams to assign to the work request",
         "items": {
-          "description": "Unique identifier of the assignee",
-          "example": "74ba987cc9251689abc123",
-          "type": "string"
+          "$ref": "#/components/schemas/WorkRequestAssigneeRequest"
         },
         "minItems": 1,
         "type": "array"
@@ -16919,7 +17071,7 @@
         "description": "Meta links",
         "properties": {
           "owner": {
-            "description": "URL of the task owner",
+            "description": "URL of the task owner. Null when the task has no owner.",
             "example": "https://api.cmp.optimizely.com/v3/users/8q7f910551b00a722e0418830cee6612",
             "nullable": true,
             "type": "string"
@@ -16937,8 +17089,9 @@
         "type": "object"
       },
       "owner_id": {
-        "description": "Unique identifier of the owner",
+        "description": "Unique identifier of the task owner. Null when the task has no owner, for example a task created in a campaign template.",
         "example": "8q7f910551b00a722e0418830cee6612",
+        "nullable": true,
         "type": "string"
       },
       "reference_id": {
@@ -17015,11 +17168,9 @@
     "additionalProperties": false,
     "properties": {
       "assignees": {
-        "description": "List of users assigned to the work request",
+        "description": "Users and teams to assign to the work request. Replaces the current assignees.",
         "items": {
-          "description": "Unique identifier of the assignee",
-          "example": "6asdcnfnfdsfdsfd54sgfd54sf",
-          "type": "string"
+          "$ref": "#/components/schemas/WorkRequestAssigneeRequest"
         },
         "minItems": 0,
         "type": "array"
@@ -17044,6 +17195,21 @@
         ],
         "example": "Submitted",
         "type": "string"
+      },
+      "title": {
+        "description": "New title of the work request. Leading and trailing spaces are removed, and the title can't be empty or contain line breaks, tabs or other control characters. The title can only be changed while the work request is `Submitted`, and not in the same request as `status`. Sending the title the work request already has changes nothing and doesn't send a `work_request_modified` webhook.",
+        "example": "Product launch blog post",
+        "maxLength": 255,
+        "minLength": 1,
+        "type": "string"
+      },
+      "watchers": {
+        "description": "Users and teams to add as watchers of the work request. Replaces the current watchers.",
+        "items": {
+          "$ref": "#/components/schemas/WorkRequestAssigneeRequest"
+        },
+        "minItems": 0,
+        "type": "array"
       }
     },
     "type": "object"

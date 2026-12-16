@@ -317,7 +317,7 @@
           "style": "form"
         },
         {
-          "description": "List of fields to filter by. **Must be passed as base64 encoded string**. Fields that do not exist are ignored. If none of the provided fields exist, filtering is not applied. Example – `fields=Wwp7CiJpZCI6ICI2N2E4NDZhMWM3NzU1YTFwNThpNjh5MzVhIiwKInZhbHVlcyI6IFsiNjdhODQ2YTFjNzc1YWU1YWExYTE0YTA1Il0KfQpd=`",
+          "description": "List of fields to filter by. **Must be passed as base64 encoded string**. Fields that do not exist are ignored. If none of the provided fields exist, filtering is not applied. Filtering only; to read the fields back, name them in `include_fields`. Example – `fields=Wwp7CiJpZCI6ICI2N2E4NDZhMWM3NzU1YTFwNThpNjh5MzVhIiwKInZhbHVlcyI6IFsiNjdhODQ2YTFjNzc1YWU1YWExYTE0YTA1Il0KfQpd=`",
           "examples": {
             "multiple": {
               "summary": "Filter by multiple fields",
@@ -363,6 +363,16 @@
             "type": "array"
           },
           "style": "form"
+        },
+        {
+          "description": "Comma separated field identifiers to return in each asset's `fields` attribute. This does not filter the list, and it is the only parameter that returns field values: `fields` matches on values you already hold, so pass both to filter by a field and read it. Identifiers that do not exist are ignored. Example – `include_fields=2467e583a60e23fda2b89db81a453cd2,ee63e3ee43925bb5cc8cd17b817d93ee`",
+          "in": "query",
+          "name": "include_fields",
+          "required": false,
+          "schema": {
+            "example": "2467e583a60e23fda2b89db81a453cd2",
+            "type": "string"
+          }
         },
         {
           "description": "Date and time as the lower limit to filter assets by `created_at`, in ISO 8601 UTC format",
@@ -10819,16 +10829,15 @@
           }
         },
         {
-          "description": "Form version to list. `1` is a classic form and `2` is a Form Builder form. Repeat the parameter to list both. Without it, only version 1 templates are returned for now.",
+          "description": "Form version to list. `1` is a classic form and `2` is a Form Builder form. Without it, both versions are returned. Send `version=1` to list only classic forms.",
           "examples": {
-            "multiple": {
-              "summary": "List both versions",
+            "classic": {
+              "summary": "List classic templates only",
               "value": [
-                1,
-                2
+                1
               ]
             },
-            "single": {
+            "formBuilder": {
               "summary": "List Form Builder templates only",
               "value": [
                 2
@@ -10840,7 +10849,8 @@
           "name": "version",
           "schema": {
             "default": [
-              1
+              1,
+              2
             ],
             "items": {
               "enum": [
@@ -11477,7 +11487,7 @@
       "x-experimental": true
     },
     "post": {
-      "description": "<span style=\"background-color:#e95f6a;padding:5px;border-radius:5px\">Experimental</span> Create a work request. ",
+      "description": "<span style=\"background-color:#e95f6a;padding:5px;border-radius:5px\">Experimental</span> Create a work request.\n\nOn a version 2 (Form Builder) template, the request is checked against the\ntemplate's logic rules, the same way the app checks it. Read the rules from\n`GET /templates/{template_id}`.\n\n- **Answer the questions that the template's logic rules show.**\n- **Answers to questions that the logic rules hide are saved with\n  `values: []`.** For example, a rule hides `email_list` when `channel` is\n  `Social`. If you send the choice id of `Social` for `channel`,\n  `email_list` is saved with `values: []`.\n- Files sent for a hidden file question are not uploaded. A brief file is\n  the exception: as in the app, it is saved even when the logic rules hide\n  the brief.\n- **Send each field once,** also when the template shows it more than once.\n  Copies of a field share one answer.\n- Send the title as the form field `title` with the type `text`. Don't send\n  sections or instructions.\n- Dates are checked in UTC.\n- Templates with a repeatable section or without a title field return\n  `422`.\n\nA version 2 create returns `400` when an answer fails a check. Messages\ninclude:\n\n- `Title is required`\n- `<field label> is required`, for a required question that the logic rules\n  show and that has no answer\n- `Due date cannot be in the past`, `End date cannot be in the past`\n- `Due date cannot be less than start date`, `End date cannot be less than\n  start date`\n- `Start date cannot be greater than due date`, `Start date cannot be greater\n  than end date`\n- `Value: \"<value>\" is not a choice of the field with identifier: <identifier>`\n- `Multiple values are not acceptable for the field with identifier:\n  <identifier>`\n- `Character limit exceeded for field of id \"<id>\"`\n- `The template is not applicable to work requests`",
       "operationId": "createWorkRequest",
       "requestBody": {
         "content": {
@@ -11612,6 +11622,9 @@
             }
           },
           "description": "Created work request"
+        },
+        "400": {
+          "$ref": "#/components/responses/ClientError"
         },
         "401": {
           "$ref": "#/components/responses/Unauthorized"
@@ -11812,7 +11825,7 @@
   },
   "/work-requests/{id}/attachments": {
     "post": {
-      "description": "<span style=\"background-color:#e95f6a;padding:5px;border-radius:5px\">Experimental</span> Create attachments for a work request. ",
+      "description": "<span style=\"background-color:#e95f6a;padding:5px;border-radius:5px\">Experimental</span> Create attachments for a work request.\n\nOn a work request with a version 2 (Form Builder) template, the request is\nchecked against the template's logic rules, the same way the app checks\nit.\n\n- **You can only add a file to a field that the logic rules show.** For\n  example, a rule hides `attachment` when `channel` is `Email`. While\n  `channel` is `Email`, adding an attachment returns `400`, and the file is not\n  saved.\n- **The whole work request is checked, not only the file.** If a required\n  field that the rules show has no answer, the request returns `400`, and\n  the file is not saved. Dates that are already saved are not checked\n  again.\n- **Answers to fields that the rules hide are cleared** when the work\n  request is saved.\n- Templates with a repeatable section are not checked against logic rules.",
       "operationId": "addAttachmentToWorkRequest",
       "parameters": [
         {
@@ -12068,7 +12081,7 @@
   },
   "/work-requests/{id}/creative-assets": {
     "post": {
-      "description": "<span style=\"background-color:#e95f6a;padding:5px;border-radius:5px\">Experimental</span> Create creative assets for a work request. ",
+      "description": "<span style=\"background-color:#e95f6a;padding:5px;border-radius:5px\">Experimental</span> Create creative assets for a work request.\n\nOn a work request with a version 2 (Form Builder) template, the request is\nchecked against the template's logic rules, the same way the app checks\nit.\n\n- **You can only add a file to a field that the logic rules show.** For\n  example, a rule hides `creative_assets` when `channel` is `Email`. While\n  `channel` is `Email`, adding a creative asset returns `400`, and the file is not\n  saved.\n- **The whole work request is checked, not only the file.** If a required\n  field that the rules show has no answer, the request returns `400`, and\n  the file is not saved. Dates that are already saved are not checked\n  again.\n- **Answers to fields that the rules hide are cleared** when the work\n  request is saved.\n- Templates with a repeatable section are not checked against logic rules.",
       "operationId": "createWorkRequestCreativeAsset",
       "parameters": [
         {
@@ -12265,7 +12278,7 @@
   },
   "/work-requests/{work_request_id}/attachments/{attachment_id}": {
     "delete": {
-      "description": "<span style=\"background-color:#e95f6a;padding:5px;border-radius:5px\">Experimental</span> Delete a work request attachment.",
+      "description": "<span style=\"background-color:#e95f6a;padding:5px;border-radius:5px\">Experimental</span> Delete a work request attachment.\n\nOn a work request with a version 2 (Form Builder) template, the request is\nchecked against the template's logic rules, the same way the app checks\nit.\n\n- **You can only remove a file from a field that the logic rules show.**\n  For example, a rule hides `attachment` when `channel` is `Email`. While\n  `channel` is `Email`, removing an attachment returns `400`, and the file is\n  kept.\n- **The whole work request is checked, not only the file.** If a required\n  field that the rules show has no answer, the request returns `400`, and\n  the file is kept. Dates that are already saved are not checked again.\n- Removing the last file of a required field returns `400`.\n- **Answers to fields that the rules hide are cleared** when the work\n  request is saved.\n- Templates with a repeatable section are not checked against logic rules.",
       "operationId": "deleteWorkRequestAttachment",
       "parameters": [
         {
@@ -12375,7 +12388,7 @@
   },
   "/work-requests/{work_request_id}/creative-assets/{creative_asset_id}": {
     "delete": {
-      "description": "<span style=\"background-color:#e95f6a;padding:5px;border-radius:5px\">Experimental</span> Delete a work request creative asset.",
+      "description": "<span style=\"background-color:#e95f6a;padding:5px;border-radius:5px\">Experimental</span> Delete a work request creative asset.\n\nOn a work request with a version 2 (Form Builder) template, the request is\nchecked against the template's logic rules, the same way the app checks\nit.\n\n- **You can only remove a file from a field that the logic rules show.**\n  For example, a rule hides `creative_assets` when `channel` is `Email`. While\n  `channel` is `Email`, removing a creative asset returns `400`, and the file is\n  kept.\n- **The whole work request is checked, not only the file.** If a required\n  field that the rules show has no answer, the request returns `400`, and\n  the file is kept. Dates that are already saved are not checked again.\n- Removing the last file of a required field returns `400`.\n- **Answers to fields that the rules hide are cleared** when the work\n  request is saved.\n- Templates with a repeatable section are not checked against logic rules.",
       "operationId": "deleteWorkRequestCreativeAsset",
       "parameters": [
         {
@@ -12428,7 +12441,7 @@
   },
   "/work-requests/{work_request_id}/form-fields/{form_field_identifier}": {
     "put": {
-      "description": "<span style=\"background-color:#e95f6a;padding:5px;border-radius:5px\">Experimental</span> Updates a work request form field.",
+      "description": "<span style=\"background-color:#e95f6a;padding:5px;border-radius:5px\">Experimental</span> Updates a work request form field.\n\nOn a work request with a version 2 (Form Builder) template, the request is\nchecked against the template's logic rules, the same way the app checks\nit.\n\n- **You can only update a field that the logic rules show.** For example, a\n  rule hides `email_list` when `channel` is `Social`. While `channel` is\n  `Social`, updating `email_list` returns `422`.\n- **The whole work request is checked, not only the field you send.** If a\n  required field that the rules show has no answer, the request returns\n  `422`.\n- **A date is checked only when you change it.** For example, updating\n  `title` does not fail because `due_date` is already in the past. Setting\n  `due_date` to a past date returns `422`.\n- **Answers to fields that the new answer hides are cleared.** For example,\n  changing `channel` to `Social` clears `email_list`.\n- Templates with a repeatable section return `422`.",
       "operationId": "updateWorkRequestFormField",
       "parameters": [
         {
@@ -12487,7 +12500,34 @@
           "$ref": "#/components/responses/NotFound"
         },
         "422": {
-          "$ref": "#/components/responses/UnprocessableEntity"
+          "content": {
+            "application/json": {
+              "examples": {
+                "field_hidden_by_logic_rules": {
+                  "summary": "Version 2 field that the logic rules hide",
+                  "value": {
+                    "message": "Field with identifier email_list is hidden by the template's logic rules, so it cannot be changed."
+                  }
+                },
+                "not_submitted": {
+                  "summary": "Work request is not submitted",
+                  "value": {
+                    "message": "Cannot update `Accepted` work request"
+                  }
+                },
+                "required_answer_missing": {
+                  "summary": "Version 2 required field has no answer",
+                  "value": {
+                    "message": "Budget is required"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          },
+          "description": "Unprocessable entity error"
         }
       },
       "summary": "PUT /work-requests/{work_request_id}/form-fields/{form_field_identifier}",
