@@ -2523,6 +2523,43 @@ export type paths = {
         /**
          * POST /work-requests
          * @description <span style="background-color:#e95f6a;padding:5px;border-radius:5px">Experimental</span> Create a work request.
+         *
+         *     On a version 2 (Form Builder) template, the request is checked against the
+         *     template's logic rules, the same way the app checks it. Read the rules from
+         *     `GET /templates/{template_id}`.
+         *
+         *     - **Answer the questions that the template's logic rules show.**
+         *     - **Answers to questions that the logic rules hide are saved with
+         *       `values: []`.** For example, a rule hides `email_list` when `channel` is
+         *       `Social`. If you send the choice id of `Social` for `channel`,
+         *       `email_list` is saved with `values: []`.
+         *     - Files sent for a hidden file question are not uploaded. A brief file is
+         *       the exception: as in the app, it is saved even when the logic rules hide
+         *       the brief.
+         *     - **Send each field once,** also when the template shows it more than once.
+         *       Copies of a field share one answer.
+         *     - Send the title as the form field `title` with the type `text`. Don't send
+         *       sections or instructions.
+         *     - Dates are checked in UTC.
+         *     - Templates with a repeatable section or without a title field return
+         *       `422`.
+         *
+         *     A version 2 create returns `400` when an answer fails a check. Messages
+         *     include:
+         *
+         *     - `Title is required`
+         *     - `<field label> is required`, for a required question that the logic rules
+         *       show and that has no answer
+         *     - `Due date cannot be in the past`, `End date cannot be in the past`
+         *     - `Due date cannot be less than start date`, `End date cannot be less than
+         *       start date`
+         *     - `Start date cannot be greater than due date`, `Start date cannot be greater
+         *       than end date`
+         *     - `Value: "<value>" is not a choice of the field with identifier: <identifier>`
+         *     - `Multiple values are not acceptable for the field with identifier:
+         *       <identifier>`
+         *     - `Character limit exceeded for field of id "<id>"`
+         *     - `The template is not applicable to work requests`
          */
         post: operations["createWorkRequest"];
         delete?: never;
@@ -2587,6 +2624,22 @@ export type paths = {
         /**
          * POST /work-requests/{id}/attachments
          * @description <span style="background-color:#e95f6a;padding:5px;border-radius:5px">Experimental</span> Create attachments for a work request.
+         *
+         *     On a work request with a version 2 (Form Builder) template, the request is
+         *     checked against the template's logic rules, the same way the app checks
+         *     it.
+         *
+         *     - **You can only add a file to a field that the logic rules show.** For
+         *       example, a rule hides `attachment` when `channel` is `Email`. While
+         *       `channel` is `Email`, adding an attachment returns `400`, and the file is not
+         *       saved.
+         *     - **The whole work request is checked, not only the file.** If a required
+         *       field that the rules show has no answer, the request returns `400`, and
+         *       the file is not saved. Dates that are already saved are not checked
+         *       again.
+         *     - **Answers to fields that the rules hide are cleared** when the work
+         *       request is saved.
+         *     - Templates with a repeatable section are not checked against logic rules.
          */
         post: operations["addAttachmentToWorkRequest"];
         delete?: never;
@@ -2651,6 +2704,22 @@ export type paths = {
         /**
          * POST /work-requests/{id}/creative-assets
          * @description <span style="background-color:#e95f6a;padding:5px;border-radius:5px">Experimental</span> Create creative assets for a work request.
+         *
+         *     On a work request with a version 2 (Form Builder) template, the request is
+         *     checked against the template's logic rules, the same way the app checks
+         *     it.
+         *
+         *     - **You can only add a file to a field that the logic rules show.** For
+         *       example, a rule hides `creative_assets` when `channel` is `Email`. While
+         *       `channel` is `Email`, adding a creative asset returns `400`, and the file is not
+         *       saved.
+         *     - **The whole work request is checked, not only the file.** If a required
+         *       field that the rules show has no answer, the request returns `400`, and
+         *       the file is not saved. Dates that are already saved are not checked
+         *       again.
+         *     - **Answers to fields that the rules hide are cleared** when the work
+         *       request is saved.
+         *     - Templates with a repeatable section are not checked against logic rules.
          */
         post: operations["createWorkRequestCreativeAsset"];
         delete?: never;
@@ -2712,6 +2781,22 @@ export type paths = {
         /**
          * DELETE /work-requests/{work_request_id}/attachments/{attachment_id}
          * @description <span style="background-color:#e95f6a;padding:5px;border-radius:5px">Experimental</span> Delete a work request attachment.
+         *
+         *     On a work request with a version 2 (Form Builder) template, the request is
+         *     checked against the template's logic rules, the same way the app checks
+         *     it.
+         *
+         *     - **You can only remove a file from a field that the logic rules show.**
+         *       For example, a rule hides `attachment` when `channel` is `Email`. While
+         *       `channel` is `Email`, removing an attachment returns `400`, and the file is
+         *       kept.
+         *     - **The whole work request is checked, not only the file.** If a required
+         *       field that the rules show has no answer, the request returns `400`, and
+         *       the file is kept. Dates that are already saved are not checked again.
+         *     - Removing the last file of a required field returns `400`.
+         *     - **Answers to fields that the rules hide are cleared** when the work
+         *       request is saved.
+         *     - Templates with a repeatable section are not checked against logic rules.
          */
         delete: operations["deleteWorkRequestAttachment"];
         options?: never;
@@ -2752,6 +2837,22 @@ export type paths = {
         /**
          * DELETE /work-requests/{work_request_id}/creative-assets/{creative_asset_id}
          * @description <span style="background-color:#e95f6a;padding:5px;border-radius:5px">Experimental</span> Delete a work request creative asset.
+         *
+         *     On a work request with a version 2 (Form Builder) template, the request is
+         *     checked against the template's logic rules, the same way the app checks
+         *     it.
+         *
+         *     - **You can only remove a file from a field that the logic rules show.**
+         *       For example, a rule hides `creative_assets` when `channel` is `Email`. While
+         *       `channel` is `Email`, removing a creative asset returns `400`, and the file is
+         *       kept.
+         *     - **The whole work request is checked, not only the file.** If a required
+         *       field that the rules show has no answer, the request returns `400`, and
+         *       the file is kept. Dates that are already saved are not checked again.
+         *     - Removing the last file of a required field returns `400`.
+         *     - **Answers to fields that the rules hide are cleared** when the work
+         *       request is saved.
+         *     - Templates with a repeatable section are not checked against logic rules.
          */
         delete: operations["deleteWorkRequestCreativeAsset"];
         options?: never;
@@ -2770,6 +2871,23 @@ export type paths = {
         /**
          * PUT /work-requests/{work_request_id}/form-fields/{form_field_identifier}
          * @description <span style="background-color:#e95f6a;padding:5px;border-radius:5px">Experimental</span> Updates a work request form field.
+         *
+         *     On a work request with a version 2 (Form Builder) template, the request is
+         *     checked against the template's logic rules, the same way the app checks
+         *     it.
+         *
+         *     - **You can only update a field that the logic rules show.** For example, a
+         *       rule hides `email_list` when `channel` is `Social`. While `channel` is
+         *       `Social`, updating `email_list` returns `422`.
+         *     - **The whole work request is checked, not only the field you send.** If a
+         *       required field that the rules show has no answer, the request returns
+         *       `422`.
+         *     - **A date is checked only when you change it.** For example, updating
+         *       `title` does not fail because `due_date` is already in the past. Setting
+         *       `due_date` to a past date returns `422`.
+         *     - **Answers to fields that the new answer hides are cleared.** For example,
+         *       changing `channel` to `Social` clears `email_list`.
+         *     - Templates with a repeatable section return `422`.
          */
         put: operations["updateWorkRequestFormField"];
         post?: never;
@@ -3194,6 +3312,21 @@ export type components = {
              * @example 2019-10-06T13:15:30Z
              */
             created_at: string;
+            /** @description Returned by `GET /v3/assets` when the `include_fields` parameter is passed: the fields it names, each with all of its values. Values are raw, as stored in the search index: choice fields (dropdown, radio button, checkbox, label) hold choice IDs, other fields hold their stored value. They are refreshed shortly after a field is edited; `GET /v3/assets/{id}/fields` reads live values. `null` when `include_fields` is not passed. */
+            fields?: {
+                /**
+                 * @description Identifier of the field
+                 * @example 2467e583a60e23fda2b89db81a453cd2
+                 */
+                id: string;
+                /**
+                 * @description Values of the field on the asset
+                 * @example [
+                 *       "71c378f3fee3d822759d1bdc2aab628c"
+                 *     ]
+                 */
+                values: unknown[];
+            }[] | null;
             /**
              * @description File extension of the asset
              * @example png
@@ -3878,6 +4011,14 @@ export type components = {
                  * @example https://api.cmp.optimizely.com/v3/users/62a8455e29fed3045d9c7a8b
                  */
                 comment_by: string;
+                /** @description Web URLs */
+                web_urls: {
+                    /**
+                     * @description Web URL that opens the campaign comment in Optimizely CMP
+                     * @example https://cmp.optimizely.com/go/5d75b97d4886f3796653409e/campaigns/5fe38c39574b52a62a089239/comments/6a01b2c3d4e5f60718293a4b
+                     */
+                    self: string;
+                };
             };
             /**
              * Format: date-time
@@ -8913,6 +9054,14 @@ export type components = {
                  * @example https://api.cmp.optimizely.com/v3/tasks/5fe38c39574b52a62a089239
                  */
                 task: string;
+                /** @description Web URLs */
+                web_urls: {
+                    /**
+                     * @description Web URL that opens the task comment in Optimizely CMP
+                     * @example https://cmp.optimizely.com/go/5d75b97d4886f3796653409e/tasks/5fe38c39574b52a62a089239/comments/6a01b2c3d4e5f60718293a4b
+                     */
+                    self: string;
+                };
             };
             /**
              * Format: date-time
@@ -9356,6 +9505,11 @@ export type components = {
                  */
                 milestone: string | null;
                 /**
+                 * @description URL of the task owner. Null when the task has no owner. Returns 404 if the owner was removed from the organization.
+                 * @example https://api.cmp.optimizely.com/v3/users/6ea1bf781398c3147393arr1
+                 */
+                owner: string | null;
+                /**
                  * @description URL of the task
                  * @example https://api.cmp.optimizely.com/v3/tasks/5d7f910551b00a722e0418830cee5534
                  */
@@ -9384,6 +9538,11 @@ export type components = {
              * @example 2024-06-01T06:00:00Z
              */
             modified_at: string | null;
+            /**
+             * @description Unique identifier of the task owner, as shown in CMP. Changing the owner in CMP or with PATCH /tasks/{id} updates this value. Null when the task has no owner. If the owner is removed from the organization, this keeps their ID. An owner change doesn't send a task_metadata_modified webhook, so read the task again to pick it up.
+             * @example 6ea1bf781398c3147393arr1
+             */
+            owner_id: string | null;
             /**
              * @description Reference identifier of the task
              * @example TSK-1589
@@ -9569,6 +9728,11 @@ export type components = {
                  */
                 milestone: string | null;
                 /**
+                 * @description URL of the task owner. Null when the task has no owner. Returns 404 if the owner was removed from the organization.
+                 * @example https://api.cmp.optimizely.com/v3/users/6ea1bf781398c3147393arr1
+                 */
+                owner: string | null;
+                /**
                  * @description URL of the task
                  * @example https://api.cmp.optimizely.com/v3/tasks/5d7f910551b00a722e0418830cee5534
                  */
@@ -9597,6 +9761,11 @@ export type components = {
              * @example 2024-06-01T06:00:00Z
              */
             modified_at: string | null;
+            /**
+             * @description Unique identifier of the task owner, as shown in CMP. Changing the owner in CMP or with PATCH /tasks/{id} updates this value. Null when the task has no owner. If the owner is removed from the organization, this keeps their ID. An owner change doesn't send a task_metadata_modified webhook, so read the task again to pick it up.
+             * @example 6ea1bf781398c3147393arr1
+             */
+            owner_id: string | null;
             /**
              * @description Reference ID of the task
              * @example TSK-123
@@ -10004,6 +10173,14 @@ export type components = {
                  * @example https://api.cmp.optimizely.com/v3/tasks/5d7f910551b00a722e0418830cee5534
                  */
                 task: string;
+                /** @description Web URLs */
+                web_urls: {
+                    /**
+                     * @description Web URL that opens the substep comment in Optimizely CMP
+                     * @example https://cmp.optimizely.com/go/5d75b97d4886f3796653409e/tasks/5d7f910551b00a722e0418830cee5534/comments/6a01b2c3d4e5f60718293a4b
+                     */
+                    self: string;
+                };
             };
             /**
              * Format: date-time
@@ -10908,6 +11085,21 @@ export type components = {
              */
             type: "article" | "image" | "video" | "raw_file";
         };
+        /** @description A user or team to assign or add as a watcher. Pass a user's id as a string, or an object with the id and its `type`. A team must be passed as an object with `type: team`. */
+        WorkRequestAssigneeRequest: string | {
+            /**
+             * @description Unique identifier of the user or team
+             * @example 681db9b0d3285486580baf8a
+             */
+            id: string;
+            /**
+             * @description Whether `id` is a user or a team. Defaults to `user`.
+             * @default user
+             * @example team
+             * @enum {string}
+             */
+            type: "user" | "team";
+        };
         /** @description Brief from uploaded attachment */
         WorkRequestAttachmentBriefRequest: {
             /**
@@ -11095,6 +11287,14 @@ export type components = {
                  * @example https://api.cmp.optimizely.com/v3/users/62a8455e29fed3045d9c7a8b
                  */
                 comment_by: string;
+                /** @description Web URLs */
+                web_urls: {
+                    /**
+                     * @description Web URL that opens the work request comment in Optimizely CMP
+                     * @example https://cmp.optimizely.com/go/5d75b97d4886f3796653409e/work-requests/da80cfd7bbf84959a8a981acbad996b3/comments/6a01b2c3d4e5f60718293a4b
+                     */
+                    self: string;
+                };
                 /**
                  * @description URL of the work request
                  * @example https://api.cmp.optimizely.com/v3/work-requests/da80cfd7bbf84959a8a981acbad996b3
@@ -11119,8 +11319,8 @@ export type components = {
             value: string;
         };
         WorkRequestCreateRequest: {
-            /** @description List of assigned users to the work request */
-            assignees?: string[];
+            /** @description Users and teams to assign to the work request */
+            assignees?: components["schemas"]["WorkRequestAssigneeRequest"][];
             /** @description Form fields from the work request template to populate in the work request. **NOTE** You must provide values for all the required form fields. */
             form_fields: (components["schemas"]["BriefTypeFormFieldRequest"] | components["schemas"]["DateTypeFormFieldRequest"] | components["schemas"]["FileTypeFormFieldRequest"] | components["schemas"]["MultiChoiceTypeFormFieldRequest"] | components["schemas"]["NumberTypeFormFieldRequest"] | components["schemas"]["RadioButtonTypeFormFieldRequest"] | components["schemas"]["TextTypeFormFieldRequest"])[];
             /**
@@ -11824,7 +12024,7 @@ export type components = {
             /** @description Meta links */
             links: {
                 /**
-                 * @description URL of the task owner
+                 * @description URL of the task owner. Null when the task has no owner.
                  * @example https://api.cmp.optimizely.com/v3/users/8q7f910551b00a722e0418830cee6612
                  */
                 owner?: string | null;
@@ -11835,10 +12035,10 @@ export type components = {
                 self: string;
             };
             /**
-             * @description Unique identifier of the owner
+             * @description Unique identifier of the task owner. Null when the task has no owner, for example a task created in a campaign template.
              * @example 8q7f910551b00a722e0418830cee6612
              */
-            owner_id: string;
+            owner_id: string | null;
             /**
              * @description Reference Id of the task
              * @example TSK-1111
@@ -11877,8 +12077,8 @@ export type components = {
             value: string;
         };
         WorkRequestUpdateRequest: {
-            /** @description List of users assigned to the work request */
-            assignees?: string[];
+            /** @description Users and teams to assign to the work request. Replaces the current assignees. */
+            assignees?: components["schemas"]["WorkRequestAssigneeRequest"][];
             /**
              * @description Update the priority of the work request
              * @example Low
@@ -11891,6 +12091,13 @@ export type components = {
              * @enum {string}
              */
             status?: "Accepted" | "Declined" | "Submitted" | "Completed";
+            /**
+             * @description New title of the work request. Leading and trailing spaces are removed, and the title can't be empty or contain line breaks, tabs or other control characters. The title can only be changed while the work request is `Submitted`, and not in the same request as `status`. Sending the title the work request already has changes nothing and doesn't send a `work_request_modified` webhook.
+             * @example Product launch blog post
+             */
+            title?: string;
+            /** @description Users and teams to add as watchers of the work request. Replaces the current watchers. */
+            watchers?: components["schemas"]["WorkRequestAssigneeRequest"][];
         };
         WorkflowChannel: {
             /**
@@ -12444,7 +12651,7 @@ export interface operations {
                     /** @description List of identifiers of the label values */
                     values: string[];
                 }[];
-                /** @description List of fields to filter by. **Must be passed as base64 encoded string**. Fields that do not exist are ignored. If none of the provided fields exist, filtering is not applied. Example – `fields=Wwp7CiJpZCI6ICI2N2E4NDZhMWM3NzU1YTFwNThpNjh5MzVhIiwKInZhbHVlcyI6IFsiNjdhODQ2YTFjNzc1YWU1YWExYTE0YTA1Il0KfQpd=` */
+                /** @description List of fields to filter by. **Must be passed as base64 encoded string**. Fields that do not exist are ignored. If none of the provided fields exist, filtering is not applied. Filtering only; to read the fields back, name them in `include_fields`. Example – `fields=Wwp7CiJpZCI6ICI2N2E4NDZhMWM3NzU1YTFwNThpNjh5MzVhIiwKInZhbHVlcyI6IFsiNjdhODQ2YTFjNzc1YWU1YWExYTE0YTA1Il0KfQpd=` */
                 fields?: {
                     /**
                      * @description Identifier of the field
@@ -12454,6 +12661,8 @@ export interface operations {
                     /** @description List of identifiers of the field values */
                     values: string[];
                 }[];
+                /** @description Comma separated field identifiers to return in each asset's `fields` attribute. This does not filter the list, and it is the only parameter that returns field values: `fields` matches on values you already hold, so pass both to filter by a field and read it. Identifiers that do not exist are ignored. Example – `include_fields=2467e583a60e23fda2b89db81a453cd2,ee63e3ee43925bb5cc8cd17b817d93ee` */
+                include_fields?: string;
                 /**
                  * @description Date and time as the lower limit to filter assets by `created_at`, in ISO 8601 UTC format
                  * @example 2018-11-30T13:32:44Z
@@ -18003,7 +18212,7 @@ export interface operations {
                 applicable_to?: "work_request" | "task_brief" | "campaign_brief";
                 /** @example true */
                 include_inactive?: boolean;
-                /** @description Form version to list. `1` is a classic form and `2` is a Form Builder form. Repeat the parameter to list both. Without it, only version 1 templates are returned for now. */
+                /** @description Form version to list. `1` is a classic form and `2` is a Form Builder form. Without it, both versions are returned. Send `version=1` to list only classic forms. */
                 version?: (1 | 2)[];
                 /**
                  * @description Starting index of results (zero indexed)
@@ -18502,6 +18711,7 @@ export interface operations {
                     "application/json": components["schemas"]["WorkRequestResponse"];
                 };
             };
+            400: components["responses"]["ClientError"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             422: components["responses"]["UnprocessableEntity"];
@@ -18975,7 +19185,15 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            422: components["responses"]["UnprocessableEntity"];
+            /** @description Unprocessable entity error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     listWorkflows: {

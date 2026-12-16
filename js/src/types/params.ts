@@ -295,8 +295,10 @@ export interface ListAssetsParams {
   type?: 'article' | 'image' | 'video' | 'raw_file' | 'structured_content' | 'compose_content'[];
   /** Label to filter by. **Must be passed as urlencoded string**. Labels that do not exist are ignored. If none of the provided labels exist, filtering is not applied. Example – `label=%7B%22group%22%3A%22ee63e3ee43925bb5cc8cd17b817d93ee%22%2C%22values%22%3A%5B%226706efc7828cd6aaedbc0434139cd3e1%22%2C%221f32651216cf2aefcaa08be1ea7dedf1%22%5D%7D` */
   label?: Record<string, unknown>[];
-  /** List of fields to filter by. **Must be passed as base64 encoded string**. Fields that do not exist are ignored. If none of the provided fields exist, filtering is not applied. Example – `fields=Wwp7CiJpZCI6ICI2N2E4NDZhMWM3NzU1YTFwNThpNjh5MzVhIiwKInZhbHVlcyI6IFsiNjdhODQ2YTFjNzc1YWU1YWExYTE0YTA1Il0KfQpd=` */
+  /** List of fields to filter by. **Must be passed as base64 encoded string**. Fields that do not exist are ignored. If none of the provided fields exist, filtering is not applied. Filtering only; to read the fields back, name them in `include_fields`. Example – `fields=Wwp7CiJpZCI6ICI2N2E4NDZhMWM3NzU1YTFwNThpNjh5MzVhIiwKInZhbHVlcyI6IFsiNjdhODQ2YTFjNzc1YWU1YWExYTE0YTA1Il0KfQpd=` */
   fields?: Record<string, unknown>[];
+  /** Comma separated field identifiers to return in each asset's `fields` attribute. This does not filter the list, and it is the only parameter that returns field values: `fields` matches on values you already hold, so pass both to filter by a field and read it. Identifiers that do not exist are ignored. Example – `include_fields=2467e583a60e23fda2b89db81a453cd2,ee63e3ee43925bb5cc8cd17b817d93ee` */
+  include_fields?: string;
   /** Date and time as the lower limit to filter assets by `created_at`, in ISO 8601 UTC format */
   created_at__from?: string;
   /** Date and time as the upper limit to filter assets by `created_at`, in ISO 8601 UTC format */
@@ -907,7 +909,7 @@ export interface ListTemplatesParams {
   search?: string;
   applicable_to?: 'work_request' | 'task_brief' | 'campaign_brief';
   include_inactive?: boolean;
-  /** Form version to list. `1` is a classic form and `2` is a Form Builder form. Repeat the parameter to list both. Without it, only version 1 templates are returned for now. */
+  /** Form version to list. `1` is a classic form and `2` is a Form Builder form. Without it, both versions are returned. Send `version=1` to list only classic forms. */
   version?: number[];
 }
 

@@ -240,6 +240,7 @@ export type {
   UserResponse,
   ValidateSCContentTypeManagedMigrationResponse,
   WorkRequestApprovedAssetResponse,
+  WorkRequestAssigneeRequest,
   WorkRequestAttachmentBriefRequest,
   WorkRequestAttachmentBriefResponse,
   WorkRequestCampaignRequest,

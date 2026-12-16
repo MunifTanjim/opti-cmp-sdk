@@ -1693,6 +1693,22 @@ export interface APIEndpoints {
     /**
      * **Experimental:** Create attachments for a work request.
      *
+     * On a work request with a version 2 (Form Builder) template, the request is
+     * checked against the template's logic rules, the same way the app checks
+     * it.
+     *
+     * - **You can only add a file to a field that the logic rules show.** For
+     *   example, a rule hides `attachment` when `channel` is `Email`. While
+     *   `channel` is `Email`, adding an attachment returns `400`, and the file is not
+     *   saved.
+     * - **The whole work request is checked, not only the file.** If a required
+     *   field that the rules show has no answer, the request returns `400`, and
+     *   the file is not saved. Dates that are already saved are not checked
+     *   again.
+     * - **Answers to fields that the rules hide are cleared** when the work
+     *   request is saved.
+     * - Templates with a repeatable section are not checked against logic rules.
+     *
      * `POST /work-requests/{id}/attachments`
      *
      * @experimental
@@ -1733,6 +1749,43 @@ export interface APIEndpoints {
     /**
      * **Experimental:** Create a work request.
      *
+     * On a version 2 (Form Builder) template, the request is checked against the
+     * template's logic rules, the same way the app checks it. Read the rules from
+     * `GET /templates/{template_id}`.
+     *
+     * - **Answer the questions that the template's logic rules show.**
+     * - **Answers to questions that the logic rules hide are saved with
+     *   `values: []`.** For example, a rule hides `email_list` when `channel` is
+     *   `Social`. If you send the choice id of `Social` for `channel`,
+     *   `email_list` is saved with `values: []`.
+     * - Files sent for a hidden file question are not uploaded. A brief file is
+     *   the exception: as in the app, it is saved even when the logic rules hide
+     *   the brief.
+     * - **Send each field once,** also when the template shows it more than once.
+     *   Copies of a field share one answer.
+     * - Send the title as the form field `title` with the type `text`. Don't send
+     *   sections or instructions.
+     * - Dates are checked in UTC.
+     * - Templates with a repeatable section or without a title field return
+     *   `422`.
+     *
+     * A version 2 create returns `400` when an answer fails a check. Messages
+     * include:
+     *
+     * - `Title is required`
+     * - ` is required`, for a required question that the logic rules
+     *   show and that has no answer
+     * - `Due date cannot be in the past`, `End date cannot be in the past`
+     * - `Due date cannot be less than start date`, `End date cannot be less than
+     *   start date`
+     * - `Start date cannot be greater than due date`, `Start date cannot be greater
+     *   than end date`
+     * - `Value: "" is not a choice of the field with identifier: `
+     * - `Multiple values are not acceptable for the field with identifier:
+     *   `
+     * - `Character limit exceeded for field of id ""`
+     * - `The template is not applicable to work requests`
+     *
      * `POST /work-requests`
      *
      * @experimental
@@ -1742,6 +1795,22 @@ export interface APIEndpoints {
     ) => Promise<Response<Schema.WorkRequestResponse>>;
     /**
      * **Experimental:** Create creative assets for a work request.
+     *
+     * On a work request with a version 2 (Form Builder) template, the request is
+     * checked against the template's logic rules, the same way the app checks
+     * it.
+     *
+     * - **You can only add a file to a field that the logic rules show.** For
+     *   example, a rule hides `creative_assets` when `channel` is `Email`. While
+     *   `channel` is `Email`, adding a creative asset returns `400`, and the file is not
+     *   saved.
+     * - **The whole work request is checked, not only the file.** If a required
+     *   field that the rules show has no answer, the request returns `400`, and
+     *   the file is not saved. Dates that are already saved are not checked
+     *   again.
+     * - **Answers to fields that the rules hide are cleared** when the work
+     *   request is saved.
+     * - Templates with a repeatable section are not checked against logic rules.
      *
      * `POST /work-requests/{id}/creative-assets`
      *
@@ -1753,6 +1822,22 @@ export interface APIEndpoints {
     /**
      * **Experimental:** Delete a work request attachment.
      *
+     * On a work request with a version 2 (Form Builder) template, the request is
+     * checked against the template's logic rules, the same way the app checks
+     * it.
+     *
+     * - **You can only remove a file from a field that the logic rules show.**
+     *   For example, a rule hides `attachment` when `channel` is `Email`. While
+     *   `channel` is `Email`, removing an attachment returns `400`, and the file is
+     *   kept.
+     * - **The whole work request is checked, not only the file.** If a required
+     *   field that the rules show has no answer, the request returns `400`, and
+     *   the file is kept. Dates that are already saved are not checked again.
+     * - Removing the last file of a required field returns `400`.
+     * - **Answers to fields that the rules hide are cleared** when the work
+     *   request is saved.
+     * - Templates with a repeatable section are not checked against logic rules.
+     *
      * `DELETE /work-requests/{work_request_id}/attachments/{attachment_id}`
      *
      * @experimental
@@ -1762,6 +1847,22 @@ export interface APIEndpoints {
     ) => Promise<void>;
     /**
      * **Experimental:** Delete a work request creative asset.
+     *
+     * On a work request with a version 2 (Form Builder) template, the request is
+     * checked against the template's logic rules, the same way the app checks
+     * it.
+     *
+     * - **You can only remove a file from a field that the logic rules show.**
+     *   For example, a rule hides `creative_assets` when `channel` is `Email`. While
+     *   `channel` is `Email`, removing a creative asset returns `400`, and the file is
+     *   kept.
+     * - **The whole work request is checked, not only the file.** If a required
+     *   field that the rules show has no answer, the request returns `400`, and
+     *   the file is kept. Dates that are already saved are not checked again.
+     * - Removing the last file of a required field returns `400`.
+     * - **Answers to fields that the rules hide are cleared** when the work
+     *   request is saved.
+     * - Templates with a repeatable section are not checked against logic rules.
      *
      * `DELETE /work-requests/{work_request_id}/creative-assets/{creative_asset_id}`
      *
@@ -1842,6 +1943,23 @@ export interface APIEndpoints {
     ) => Promise<void>;
     /**
      * **Experimental:** Updates a work request form field.
+     *
+     * On a work request with a version 2 (Form Builder) template, the request is
+     * checked against the template's logic rules, the same way the app checks
+     * it.
+     *
+     * - **You can only update a field that the logic rules show.** For example, a
+     *   rule hides `email_list` when `channel` is `Social`. While `channel` is
+     *   `Social`, updating `email_list` returns `422`.
+     * - **The whole work request is checked, not only the field you send.** If a
+     *   required field that the rules show has no answer, the request returns
+     *   `422`.
+     * - **A date is checked only when you change it.** For example, updating
+     *   `title` does not fail because `due_date` is already in the past. Setting
+     *   `due_date` to a past date returns `422`.
+     * - **Answers to fields that the new answer hides are cleared.** For example,
+     *   changing `channel` to `Social` clears `email_list`.
+     * - Templates with a repeatable section return `422`.
      *
      * `PUT /work-requests/{work_request_id}/form-fields/{form_field_identifier}`
      *
