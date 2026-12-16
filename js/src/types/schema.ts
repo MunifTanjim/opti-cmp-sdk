@@ -347,6 +347,7 @@ export type UserResponse = components["schemas"]["UserResponse"];
 export type ValidationError = components["schemas"]["ValidationError"];
 export type VersionedContentTypeModel = components["schemas"]["VersionedContentTypeModel"];
 export type WorkRequestApprovedAssetResponse = components["schemas"]["WorkRequestApprovedAssetResponse"];
+export type WorkRequestAssigneeRequest = components["schemas"]["WorkRequestAssigneeRequest"];
 export type WorkRequestAttachmentBriefRequest = components["schemas"]["WorkRequestAttachmentBriefRequest"];
 export type WorkRequestAttachmentBriefResponse = components["schemas"]["WorkRequestAttachmentBriefResponse"];
 export type WorkRequestCampaignRequest = components["schemas"]["WorkRequestCampaignRequest"];
