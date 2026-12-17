@@ -1,6 +1,6 @@
 [project]
 name = "opti-cmp-sdk"
-version = "0.0.0"
+version = "0.1.0"
 description = "SDK for Optimizely CMP API"
 readme = "README.md"
 license = "MIT"
