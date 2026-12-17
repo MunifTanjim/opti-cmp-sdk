@@ -15,7 +15,14 @@
     "py": {
       "component": "py",
       "release-type": "python",
-      "extra-files": ["src/opti_cmp/version.py"],
+      "extra-files": [
+        "src/opti_cmp/version.py",
+        {
+          "type": "toml",
+          "path": "uv.lock",
+          "jsonpath": "$.package[?(@.name.value=='opti-cmp-sdk')].version"
+        }
+      ],
       "pull-request-title-pattern": "chore(py): release ${version}"
     }
   }
